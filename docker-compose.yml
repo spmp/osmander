@@ -1,0 +1,34 @@
+services:
+  osmander-api:
+    build: .
+    container_name: osmander-api
+    restart: unless-stopped
+    environment:
+      - UA=${UA:-osmander/1.0 (+https://github.com/yourorg/osmander-api)}
+      - COUNTRYCODES=${COUNTRYCODES:-}
+      - RATE_LIMIT_PER_SECOND=${RATE_LIMIT_PER_SECOND:-10}
+      - CACHE_MAX_SIZE=${CACHE_MAX_SIZE:-1000}
+    # Uncomment to expose port directly (not needed with Traefik)
+    # ports:
+    #   - "8123:8000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:8000/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    # Uncomment and configure for Traefik integration
+    # labels:
+    #   - "traefik.enable=true"
+    #   - "traefik.http.routers.osmander.rule=Host(`${TRAEFIK_HOST:-osmander.example.com}`)"
+    #   - "traefik.http.routers.osmander.entrypoints=websecure"
+    #   - "traefik.http.routers.osmander.tls=true"
+    #   - "traefik.http.routers.osmander.tls.certresolver=letsencrypt"
+    #   - "traefik.http.services.osmander.loadbalancer.server.port=8000"
+    # networks:
+    #   - traefik
+
+# Uncomment if using Traefik
+# networks:
+#   traefik:
+#     external: true
