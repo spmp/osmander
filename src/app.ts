@@ -4,6 +4,7 @@
 
 import Fastify, { FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
+import dns from 'dns';
 import { loadConfig } from './config.js';
 import { createGeocoder } from './services/geocoder.js';
 import { RateLimitedCachedGeocoder } from './services/rate-limited-cache.js';
@@ -11,6 +12,9 @@ import { healthRoute } from './routes/health.js';
 import { searchRoute } from './routes/search.js';
 import { linkRoute } from './routes/link.js';
 import { linkShortRoute } from './routes/link-short.js';
+
+// Force IPv4-first DNS resolution to avoid IPv6 timeout issues
+dns.setDefaultResultOrder('ipv4first');
 
 export async function buildApp(): Promise<FastifyInstance> {
   const config = loadConfig();

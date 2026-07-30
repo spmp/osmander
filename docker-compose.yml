@@ -3,32 +3,36 @@ services:
     build: .
     container_name: osmander-api
     restart: unless-stopped
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
     environment:
       - UA=${UA:-osmander/1.0 (+https://github.com/yourorg/osmander-api)}
       - COUNTRYCODES=${COUNTRYCODES:-}
       - RATE_LIMIT_PER_SECOND=${RATE_LIMIT_PER_SECOND:-10}
       - CACHE_MAX_SIZE=${CACHE_MAX_SIZE:-1000}
+      #- NODE_OPTIONS=--dns-result-order=ipv4first
+      #- USE_HTTPS_MODULE=true
     # Uncomment to expose port directly (not needed with Traefik)
-    # ports:
-    #   - "8123:8000"
+    ports:
+      - "8000:8000"
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:8000/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
-      interval: 30s
+      interval: 120s
       timeout: 3s
       start_period: 5s
       retries: 3
     # Uncomment and configure for Traefik integration
-    # labels:
-    #   - "traefik.enable=true"
-    #   - "traefik.http.routers.osmander.rule=Host(`${TRAEFIK_HOST:-osmander.example.com}`)"
-    #   - "traefik.http.routers.osmander.entrypoints=websecure"
-    #   - "traefik.http.routers.osmander.tls=true"
-    #   - "traefik.http.routers.osmander.tls.certresolver=letsencrypt"
-    #   - "traefik.http.services.osmander.loadbalancer.server.port=8000"
-    # networks:
-    #   - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.osmander.rule=Host(`osmander.aorangi.cool`)"
+      - "traefik.http.routers.osmander.entrypoints=https"
+      - "traefik.http.routers.osmander.tls=true"
+      - "traefik.http.routers.osmander.tls.certresolver=letsencrypt"
+      - "traefik.http.services.osmander.loadbalancer.server.port=8000"
+    networks:
+      - proxy
 
 # Uncomment if using Traefik
-# networks:
-#   traefik:
-#     external: true
+networks:
+  proxy:
+   external: true
